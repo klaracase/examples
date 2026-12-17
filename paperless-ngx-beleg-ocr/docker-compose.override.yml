@@ -24,6 +24,8 @@ services:
       - ${BELEG_OCR_THREADS:-4}
       - --ctx-size
       - ${BELEG_OCR_CTX_SIZE:-8192}
+      - --reasoning-budget
+      - "0"
       - --parallel
       - "1"
     volumes:
@@ -52,7 +54,7 @@ services:
       PAPERLESS_POST_CONSUME_SCRIPT: /usr/src/paperless/scripts/beleg-ocr/post_consume.sh
       BELEG_OCR_URL: ${BELEG_OCR_URL:-http://beleg-ocr:8080/v1}
       BELEG_OCR_MODEL: ${BELEG_OCR_MODEL:-beleg-ocr-0.8b}
-      PAPERLESS_URL: ${PAPERLESS_URL:-http://127.0.0.1:8000}
+      BELEG_OCR_PAPERLESS_URL: ${BELEG_OCR_PAPERLESS_URL:-http://127.0.0.1:8000}
       PAPERLESS_TOKEN: ${PAPERLESS_TOKEN:-}
       BELEG_OCR_DRY_RUN: ${BELEG_OCR_DRY_RUN:-false}
       BELEG_OCR_OVERWRITE: ${BELEG_OCR_OVERWRITE:-false}

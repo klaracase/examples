@@ -88,11 +88,16 @@ class Config:
         """Build a Config from environment variables."""
         env = os.environ if environ is None else environ
         prompt_raw = (env.get("BELEG_OCR_PROMPT_PATH") or "").strip()
+        paperless_url = (
+            env.get("BELEG_OCR_PAPERLESS_URL")
+            or env.get("PAPERLESS_URL")
+            or "http://127.0.0.1:8000"
+        ).strip()
         return cls(
             beleg_ocr_url=(env.get("BELEG_OCR_URL") or "http://127.0.0.1:8080/v1").strip(),
             beleg_ocr_model=(env.get("BELEG_OCR_MODEL") or "beleg-ocr-0.8b").strip(),
             beleg_ocr_api_key=(env.get("BELEG_OCR_API_KEY") or "local").strip(),
-            paperless_url=(env.get("PAPERLESS_URL") or "http://127.0.0.1:8000").strip(),
+            paperless_url=paperless_url,
             paperless_token=(env.get("PAPERLESS_TOKEN") or "").strip(),
             dry_run=parse_bool(env.get("BELEG_OCR_DRY_RUN"), default=False),
             overwrite=parse_bool(env.get("BELEG_OCR_OVERWRITE"), default=False),

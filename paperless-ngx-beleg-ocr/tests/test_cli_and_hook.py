@@ -46,7 +46,8 @@ def test_post_consume_reads_env_and_local_source_path(
         ["--post-consume"],
         environ={
             "PAPERLESS_TOKEN": "tok",
-            "PAPERLESS_URL": "http://127.0.0.1:8000",
+            "PAPERLESS_URL": "https://paperless.example.invalid",
+            "BELEG_OCR_PAPERLESS_URL": "http://127.0.0.1:8000",
             "BELEG_OCR_URL": "http://beleg-ocr:8080/v1",
             "DOCUMENT_ID": "42",
             "DOCUMENT_SOURCE_PATH": str(local_img),

@@ -82,7 +82,7 @@ You can also run `llama-server` and the CLI outside Docker (for example on a Mac
 
 ```bash
 brew install llama.cpp  # macOS; or use prebuilt binaries from ggml-org/llama.cpp releases
-llama-server -hf klaracase/beleg-ocr-0.8b:Q4_K_M --host 127.0.0.1 --port 8080 --ctx-size 8192 --parallel 1
+llama-server -hf klaracase/beleg-ocr-0.8b:Q4_K_M --host 127.0.0.1 --port 8080 --ctx-size 8192 --reasoning-budget 0 --parallel 1
 ```
 
 2. Install this package (add `[pdf]` for `pypdfium2` + `Pillow` if `pdftoppm` is not installed):
