@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paperless-beleg-ocr"
+version = "0.1.0"
+description = "100% local, offline Paperless-ngx integration for klaracase/beleg-ocr-0.8b"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+pdf = [
+  "pillow>=10.0",
+  "pypdfium2>=4.25",
+]
+dev = [
+  "pillow>=10.0",
+  "pytest>=8.0",
+  "pyyaml>=6.0",
+  "ruff>=0.8",
+]
+
+[project.scripts]
+paperless-beleg-ocr = "paperless_beleg_ocr.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["paperless_beleg_ocr*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

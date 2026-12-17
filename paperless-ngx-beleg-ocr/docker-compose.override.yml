@@ -1,0 +1,70 @@
+# Drop-in Docker Compose override for Paperless-ngx + klaracase/beleg-ocr-0.8b.
+#
+# Place next to your existing Paperless-ngx docker-compose.yml (or pass with
+# `docker compose -f docker-compose.yml -f docker-compose.override.yml up -d`).
+#
+# Privacy: `beleg-ocr` binds only to the internal Docker network by default
+# (no public ports exposed). Weights download once into the persistent
+# `beleg_ocr_cache` volume (711 MiB for Q4_K_M; ~1.5 GB RAM, CPU-only).
+
+services:
+  beleg-ocr:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    restart: unless-stopped
+    environment:
+      LLAMA_CACHE: /root/.cache/llama.cpp
+    command:
+      - --hf-repo
+      - ${BELEG_OCR_HF_REPO:-klaracase/beleg-ocr-0.8b:Q4_K_M}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --threads
+      - ${BELEG_OCR_THREADS:-4}
+      - --ctx-size
+      - ${BELEG_OCR_CTX_SIZE:-8192}
+      - --parallel
+      - "1"
+    volumes:
+      - beleg_ocr_cache:/root/.cache/llama.cpp
+    # Optional: uncomment to expose llama-server on localhost only (for host backfill CLI or web UI)
+    # ports:
+    #   - "127.0.0.1:8080:8080"
+    # Optional: for NVIDIA GPU acceleration, switch image to
+    # `ghcr.io/ggml-org/llama.cpp:server-cuda`, add `- --n-gpu-layers` / `99` to command,
+    # and enable GPU reservation under deploy.resources.
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+
+  webserver:
+    # Use service_started so Paperless UI boots immediately while the first 711 MiB weight download finishes.
+    depends_on:
+      beleg-ocr:
+        condition: service_started
+    volumes:
+      - ${BELEG_OCR_SCRIPT_DIR:-./paperless-ngx-beleg-ocr}:/usr/src/paperless/scripts/beleg-ocr:ro
+    environment:
+      PAPERLESS_POST_CONSUME_SCRIPT: /usr/src/paperless/scripts/beleg-ocr/post_consume.sh
+      BELEG_OCR_URL: ${BELEG_OCR_URL:-http://beleg-ocr:8080/v1}
+      BELEG_OCR_MODEL: ${BELEG_OCR_MODEL:-beleg-ocr-0.8b}
+      PAPERLESS_URL: ${PAPERLESS_URL:-http://127.0.0.1:8000}
+      PAPERLESS_TOKEN: ${PAPERLESS_TOKEN:-}
+      BELEG_OCR_DRY_RUN: ${BELEG_OCR_DRY_RUN:-false}
+      BELEG_OCR_OVERWRITE: ${BELEG_OCR_OVERWRITE:-false}
+      BELEG_OCR_CREATE_ENTITIES: ${BELEG_OCR_CREATE_ENTITIES:-true}
+      BELEG_OCR_LOCALE: ${BELEG_OCR_LOCALE:-de}
+      BELEG_OCR_TAG_FILTER: ${BELEG_OCR_TAG_FILTER:-}
+      BELEG_OCR_DOC_CLASS_TAGS: ${BELEG_OCR_DOC_CLASS_TAGS:-false}
+      BELEG_OCR_ADD_NOTE: ${BELEG_OCR_ADD_NOTE:-true}
+      BELEG_OCR_MAX_PAGES: ${BELEG_OCR_MAX_PAGES:-5}
+      BELEG_OCR_DPI: ${BELEG_OCR_DPI:-180}
+      BELEG_OCR_MAX_IMAGE_EDGE: ${BELEG_OCR_MAX_IMAGE_EDGE:-1600}
+      BELEG_OCR_TIMEOUT_SECONDS: ${BELEG_OCR_TIMEOUT_SECONDS:-180}
+
+volumes:
+  beleg_ocr_cache:
